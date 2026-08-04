@@ -35,7 +35,7 @@ void LCD_WriteChar(char c);
 
 void LCD_WriteString(const char *str);
 
-void LCD_WriteLine(uint8_t row, const char line[16]);
+void LCD_WriteLine(uint8_t row, const char *line);
 
 void LCD_DisplayOn(void);
 

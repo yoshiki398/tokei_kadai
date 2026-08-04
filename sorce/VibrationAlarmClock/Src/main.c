@@ -26,6 +26,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "lcd.h"
+#include "rtc_app.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -35,7 +37,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define DISPLAY_UPDATE_PERIOD_MS    (1000U)
+#define LCD_LINE_BUFFER_SIZE        (17U)
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -52,7 +55,7 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
+static bool DisplayCurrentTime(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -68,7 +71,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  uint32_t display_update_tick;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -93,17 +96,33 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  if (LCD_Init() == true)
+  if (LCD_Init() == false)
   {
-      LCD_WriteLine(0U, "HELLO");
-      LCD_WriteLine(1U, "LCD TEST");
+      HAL_GPIO_WritePin(
+          ERROR_LED_GPIO_Port,
+          ERROR_LED_Pin,
+          GPIO_PIN_SET
+      );
+
+      Error_Handler();
   }
-  else
+
+  if (RTC_APP_Init() == false)
   {
-      HAL_GPIO_WritePin(ERROR_LED_GPIO_Port,
-                        ERROR_LED_Pin,
-                        GPIO_PIN_SET);
+      LCD_WriteLine(0U, "RTC ERROR");
+      LCD_WriteLine(1U, "");
+
+      Error_Handler();
   }
+
+  if (DisplayCurrentTime() == false)
+  {
+      LCD_WriteLine(0U, "RTC ERROR");
+      LCD_WriteLine(1U, "");
+
+      Error_Handler();
+  }
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -113,6 +132,18 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if ((HAL_GetTick() - display_update_tick) >= DISPLAY_UPDATE_PERIOD_MS)
+    {
+	    display_update_tick = HAL_GetTick();
+
+	    if (DisplayCurrentTime() == false)
+	    {
+		    LCD_WriteLine(0U, "RTC ERROR");
+	        LCD_WriteLine(1U, "");
+
+	        Error_Handler();
+	    }
+    }
   }
   /* USER CODE END 3 */
 }
@@ -162,7 +193,41 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+/**
+ * @brief RTC現在時刻をLCDへ表示する
+ * @return true 表示成功
+ * @return false RTC時刻取得失敗
+ */
+static bool DisplayCurrentTime(void)
+{
+    RTC_APP_Time current_time;
+    char time_text[LCD_LINE_BUFFER_SIZE];
+    int32_t result;
 
+    if (RTC_APP_GetTime(&current_time) == false)
+    {
+        return false;
+    }
+
+    result = snprintf(
+        time_text,
+        sizeof(time_text),
+        "%02u:%02u:%02u",
+        (unsigned int)current_time.hour,
+        (unsigned int)current_time.minute,
+        (unsigned int)current_time.second
+    );
+
+    if ((result < 0) || (result >= (int32_t)sizeof(time_text)))
+    {
+        return false;
+    }
+
+    LCD_WriteLine(0U, "ALARM:NOT SET");
+    LCD_WriteLine(1U, time_text);
+
+    return true;
+}
 /* USER CODE END 4 */
 
 /**

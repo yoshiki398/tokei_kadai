@@ -349,8 +349,8 @@ void LCD_WriteString(const char *text)
 
 /**
  * @brief LCDの指定行へ16文字分を書き込む
- * @param row 行番号。0：上段、1：下段
- * @param line 書き込む文字列
+ * @param row 行番号
+ * @param line 表示文字列
  */
 void LCD_WriteLine(uint8_t row, const char *line)
 {
@@ -358,15 +358,35 @@ void LCD_WriteLine(uint8_t row, const char *line)
 
     LCD_SetCursor(row, 0U);
 
-    for (index = 0U; index < LCD_COLUMN_COUNT; index++)
+    if (line == NULL)
     {
-        if ((line != NULL) && (line[index] != '\0'))
-        {
-            LCD_WriteChar(line[index]);
-        }
-        else
+        for (index = 0U; index < LCD_COLUMN_COUNT; index++)
         {
             LCD_WriteChar(' ');
         }
+
+        return;
+    }
+
+    index = 0U;
+
+    /*
+     * NULL終端まで表示する。
+     */
+    while ((*line != '\0') && (index < LCD_COLUMN_COUNT))
+    {
+        LCD_WriteChar(*line);
+
+        line++;
+        index++;
+    }
+
+    /*
+     * 残りを空白で埋める。
+     */
+    while (index < LCD_COLUMN_COUNT)
+    {
+        LCD_WriteChar(' ');
+        index++;
     }
 }
