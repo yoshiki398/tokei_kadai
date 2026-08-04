@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "lcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -93,7 +93,17 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  if (LCD_Init() == true)
+  {
+      LCD_WriteLine(0U, "HELLO");
+      LCD_WriteLine(1U, "LCD TEST");
+  }
+  else
+  {
+      HAL_GPIO_WritePin(ERROR_LED_GPIO_Port,
+                        ERROR_LED_Pin,
+                        GPIO_PIN_SET);
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
