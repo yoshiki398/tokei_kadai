@@ -27,6 +27,7 @@
 /* USER CODE BEGIN Includes */
 #include "lcd.h"
 #include "rtc_app.h"
+#include "app_input.h"
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -49,7 +50,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static InputEvent_t input_event;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -96,6 +97,7 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  HAL_GPIO_WritePin(ERROR_LED_GPIO_Port, ERROR_LED_Pin, GPIO_PIN_SET);
   if (LCD_Init() == false)
   {
       HAL_GPIO_WritePin(
@@ -122,7 +124,10 @@ int main(void)
 
       Error_Handler();
   }
-
+  if (APP_INPUT_Init() == false)
+  {
+      Error_Handler();
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -132,6 +137,31 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	APP_INPUT_Task();
+
+	input_event = APP_INPUT_GetEvent();
+
+	if (input_event == INPUT_EVENT_MODE_PRESS)
+	{
+	    HAL_GPIO_WritePin(
+	        ERROR_LED_GPIO_Port,
+	        ERROR_LED_Pin,
+	        GPIO_PIN_SET
+	    );
+	}
+	else if (input_event == INPUT_EVENT_UP_PRESS)
+	{
+	    HAL_GPIO_WritePin(
+	        ERROR_LED_GPIO_Port,
+	        ERROR_LED_Pin,
+	        GPIO_PIN_RESET
+	    );
+	}
+	else
+	{
+	    /* その他のイベントでは何もしない */
+	}
+
     if ((HAL_GetTick() - display_update_tick) >= DISPLAY_UPDATE_PERIOD_MS)
     {
 	    display_update_tick = HAL_GetTick();
@@ -227,6 +257,15 @@ static bool DisplayCurrentTime(void)
     LCD_WriteLine(1U, time_text);
 
     return true;
+}
+
+/**
+ * @brief GPIO外部割り込みコールバック
+ * @param GPIO_Pin 割り込みが発生したGPIOピン
+ */
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    APP_INPUT_EXTI_Callback(GPIO_Pin);
 }
 /* USER CODE END 4 */
 
