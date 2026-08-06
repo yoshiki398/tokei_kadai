@@ -75,7 +75,6 @@ void Error_Handler(void);
 #define LCD_D7_GPIO_Port GPIOB
 #define MODE_SW_Pin GPIO_PIN_1
 #define MODE_SW_GPIO_Port GPIOB
-#define MODE_SW_EXTI_IRQn EXTI1_IRQn
 #define SWDIO_Pin GPIO_PIN_13
 #define SWDIO_GPIO_Port GPIOA
 #define SWCLK_Pin GPIO_PIN_14
@@ -86,13 +85,10 @@ void Error_Handler(void);
 #define ERROR_LED_GPIO_Port GPIOB
 #define UP_SW_Pin GPIO_PIN_4
 #define UP_SW_GPIO_Port GPIOB
-#define UP_SW_EXTI_IRQn EXTI4_IRQn
 #define DOWN_SW_Pin GPIO_PIN_5
 #define DOWN_SW_GPIO_Port GPIOB
-#define DOWN_SW_EXTI_IRQn EXTI9_5_IRQn
-#define ARARM_SW_Pin GPIO_PIN_6
-#define ARARM_SW_GPIO_Port GPIOB
-#define ARARM_SW_EXTI_IRQn EXTI9_5_IRQn
+#define ALARM_SW_Pin GPIO_PIN_6
+#define ALARM_SW_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

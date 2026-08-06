@@ -1,20 +1,20 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
-  ******************************************************************************
-  * @attention
-  *
-  * Copyright (c) 2026 STMicroelectronics.
-  * All rights reserved.
-  *
-  * This software is licensed under terms that can be found in the LICENSE file
-  * in the root directory of this software component.
-  * If no LICENSE file comes with this software, it is provided AS-IS.
-  *
-  ******************************************************************************
-  */
+ ******************************************************************************
+ * @file           : main.c
+ * @brief          : Main program body
+ ******************************************************************************
+ * @attention
+ *
+ * Copyright (c) 2026 STMicroelectronics.
+ * All rights reserved.
+ *
+ * This software is licensed under terms that can be found in the LICENSE file
+ * in the root directory of this software component.
+ * If no LICENSE file comes with this software, it is provided AS-IS.
+ *
+ ******************************************************************************
+ */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
@@ -72,7 +72,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  uint32_t display_update_tick;
+	uint32_t display_update_tick;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -97,84 +97,84 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  //HAL_GPIO_WritePin(ERROR_LED_GPIO_Port, ERROR_LED_Pin, GPIO_PIN_SET); #LED3点灯確認
-  if (LCD_Init() == false)
-  {
-      HAL_GPIO_WritePin(
-          ERROR_LED_GPIO_Port,
-          ERROR_LED_Pin,
-          GPIO_PIN_SET
-      );
+	//HAL_GPIO_WritePin(ERROR_LED_GPIO_Port, ERROR_LED_Pin, GPIO_PIN_SET); #LED3点灯確認
+	if (LCD_Init() == false) {
+		HAL_GPIO_WritePin(
+		ERROR_LED_GPIO_Port,
+		ERROR_LED_Pin, GPIO_PIN_SET);
 
-      Error_Handler();
-  }
+		Error_Handler();
+	}
 
-  if (RTC_APP_Init() == false)
-  {
-      LCD_WriteLine(0U, "RTC ERROR");
-      LCD_WriteLine(1U, "");
+	if (RTC_APP_Init() == false) {
+		LCD_WriteLine(0U, "RTC ERROR");
+		LCD_WriteLine(1U, "");
 
-      Error_Handler();
-  }
+		Error_Handler();
+	}
 
-  if (DisplayCurrentTime() == false)
-  {
-      LCD_WriteLine(0U, "RTC ERROR");
-      LCD_WriteLine(1U, "");
+	if (DisplayCurrentTime() == false) {
+		LCD_WriteLine(0U, "RTC ERROR");
+		LCD_WriteLine(1U, "");
 
-      Error_Handler();
-  }
-  if (APP_INPUT_Init() == false)
-  {
-      Error_Handler();
-  }
+		Error_Handler();
+	}
+	if (APP_INPUT_Init() == false) {
+		Error_Handler();
+	}
+
+	display_update_tick = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+	while (1) {
+		if (HAL_GPIO_ReadPin(MODE_SW_GPIO_Port, MODE_SW_Pin) == GPIO_PIN_RESET)
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_SET
+		    );
+		}
+		else
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_RESET
+		    );
+		} //デバッグ用
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	APP_INPUT_Task();
+		APP_INPUT_Task();
 
-	input_event = APP_INPUT_GetEvent();
+		input_event = APP_INPUT_GetEvent();
 
-	if (input_event == INPUT_EVENT_MODE_PRESS)
-	{
-	    HAL_GPIO_WritePin(
-	        ERROR_LED_GPIO_Port,
-	        ERROR_LED_Pin,
-	        GPIO_PIN_SET
-	    );
+		if (input_event == INPUT_EVENT_MODE_PRESS) {
+			HAL_GPIO_WritePin(
+			ERROR_LED_GPIO_Port,
+			ERROR_LED_Pin, GPIO_PIN_SET);
+		} else if (input_event == INPUT_EVENT_UP_PRESS) {
+			HAL_GPIO_WritePin(
+			ERROR_LED_GPIO_Port,
+			ERROR_LED_Pin, GPIO_PIN_RESET);
+		} else {
+			/* その他のイベントでは何もしない */
+		}
+
+		if ((HAL_GetTick() - display_update_tick) >= DISPLAY_UPDATE_PERIOD_MS) {
+			display_update_tick = HAL_GetTick();
+
+			if (DisplayCurrentTime() == false) {
+				LCD_WriteLine(0U, "RTC ERROR");
+				LCD_WriteLine(1U, "");
+
+				Error_Handler();
+			}
+		}
 	}
-	else if (input_event == INPUT_EVENT_UP_PRESS)
-	{
-	    HAL_GPIO_WritePin(
-	        ERROR_LED_GPIO_Port,
-	        ERROR_LED_Pin,
-	        GPIO_PIN_RESET
-	    );
-	}
-	else
-	{
-	    /* その他のイベントでは何もしない */
-	}
-
-    if ((HAL_GetTick() - display_update_tick) >= DISPLAY_UPDATE_PERIOD_MS)
-    {
-	    display_update_tick = HAL_GetTick();
-
-	    if (DisplayCurrentTime() == false)
-	    {
-		    LCD_WriteLine(0U, "RTC ERROR");
-	        LCD_WriteLine(1U, "");
-
-	        Error_Handler();
-	    }
-    }
-  }
   /* USER CODE END 3 */
 }
 
@@ -228,52 +228,31 @@ void SystemClock_Config(void)
  * @return true 表示成功
  * @return false RTC時刻取得失敗
  */
-static bool DisplayCurrentTime(void)
-{
-    RTC_APP_Time current_time;
-    char time_text[LCD_LINE_BUFFER_SIZE];
-    int32_t result;
+static bool DisplayCurrentTime(void) {
+	RTC_APP_Time current_time;
+	char time_text[LCD_LINE_BUFFER_SIZE];
+	int32_t result;
 
-    if (RTC_APP_GetTime(&current_time) == false)
-    {
-        return false;
-    }
+	if (RTC_APP_GetTime(&current_time) == false) {
+		return false;
+	}
 
-    result = snprintf(
-        time_text,
-        sizeof(time_text),
-        "%02u:%02u:%02u",
-        (unsigned int)current_time.hour,
-        (unsigned int)current_time.minute,
-        (unsigned int)current_time.second
-    );
+	result = snprintf(time_text, sizeof(time_text), "%02u:%02u:%02u",
+			(unsigned int) current_time.hour,
+			(unsigned int) current_time.minute,
+			(unsigned int) current_time.second);
 
-    if ((result < 0) || (result >= (int32_t)sizeof(time_text)))
-    {
-        return false;
-    }
+	if ((result < 0) || (result >= (int32_t) sizeof(time_text))) {
+		return false;
+	}
 
-    LCD_WriteLine(0U, "ALARM:NOT SET");
-    LCD_WriteLine(1U, time_text);
+	LCD_WriteLine(0U, "ALARM:NOT SET");
+	LCD_WriteLine(1U, time_text);
 
-    return true;
+	return true;
 }
 
-/**
- * @brief GPIO外部割り込みコールバック
- * @param GPIO_Pin 割り込みが発生したGPIOピン
- */
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
-{
-	if(GPIO_Pin == MODE_SW_Pin){
-		HAL_GPIO_WritePin(
-				ERROR_LED_GPIO_Port,
-				ERROR_LED_Pin,
-				GPIO_PIN_SET
-		); //デバッグ用
-	} //デバッグ用
-	APP_INPUT_EXTI_Callback(GPIO_Pin);
-}
+
 /* USER CODE END 4 */
 
 /**
@@ -283,11 +262,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-  __disable_irq();
-  while (1)
-  {
-  }
+	/* User can add his own implementation to report the HAL error return state */
+	__disable_irq();
+	while (1) {
+	}
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT
