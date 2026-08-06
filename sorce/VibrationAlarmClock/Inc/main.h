@@ -63,6 +63,8 @@ void Error_Handler(void);
 #define LCD_RS_GPIO_Port GPIOA
 #define VCP_TX_Pin GPIO_PIN_2
 #define VCP_TX_GPIO_Port GPIOA
+#define ALARM_SW_Pin GPIO_PIN_3
+#define ALARM_SW_GPIO_Port GPIOA
 #define LCD_E_Pin GPIO_PIN_4
 #define LCD_E_GPIO_Port GPIOA
 #define LCD_D4_Pin GPIO_PIN_5
@@ -87,8 +89,6 @@ void Error_Handler(void);
 #define UP_SW_GPIO_Port GPIOB
 #define DOWN_SW_Pin GPIO_PIN_5
 #define DOWN_SW_GPIO_Port GPIOB
-#define ALARM_SW_Pin GPIO_PIN_6
-#define ALARM_SW_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

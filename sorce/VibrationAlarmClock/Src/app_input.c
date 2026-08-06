@@ -10,7 +10,7 @@
 #define INPUT_DEBOUNCE_COUNT            (20U)
 
 /* 長押し判定時間 */
-#define INPUT_LONG_PRESS_TIME_MS        (3000U)
+#define INPUT_LONG_PRESS_TIME_MS        (1500U)
 
 /**
  * @brief 1入力分の状態管理

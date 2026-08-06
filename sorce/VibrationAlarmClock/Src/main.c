@@ -129,25 +129,11 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 	while (1) {
-		if (HAL_GPIO_ReadPin(MODE_SW_GPIO_Port, MODE_SW_Pin) == GPIO_PIN_RESET)
-		{
-		    HAL_GPIO_WritePin(
-		        ERROR_LED_GPIO_Port,
-		        ERROR_LED_Pin,
-		        GPIO_PIN_SET
-		    );
-		}
-		else
-		{
-		    HAL_GPIO_WritePin(
-		        ERROR_LED_GPIO_Port,
-		        ERROR_LED_Pin,
-		        GPIO_PIN_RESET
-		    );
-		} //デバッグ用
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
 		APP_INPUT_Task();
 
 		input_event = APP_INPUT_GetEvent();
@@ -160,7 +146,47 @@ int main(void)
 			HAL_GPIO_WritePin(
 			ERROR_LED_GPIO_Port,
 			ERROR_LED_Pin, GPIO_PIN_RESET);
-		} else {
+		}
+		else if (input_event == INPUT_EVENT_DOWN_PRESS)
+		{
+		    HAL_GPIO_TogglePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin
+		    );
+		}
+		else if (input_event == INPUT_EVENT_MODE_LONG_PRESS)
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_SET
+		    );
+		}
+		else if (input_event == INPUT_EVENT_UP_DOWN_LONG_PRESS)
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_RESET
+		    );
+		}
+		else if (input_event == INPUT_EVENT_SLIDE_ON)
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_SET
+		    );
+		}
+		else if (input_event == INPUT_EVENT_SLIDE_OFF)
+		{
+		    HAL_GPIO_WritePin(
+		        ERROR_LED_GPIO_Port,
+		        ERROR_LED_Pin,
+		        GPIO_PIN_RESET
+		    );
+		}
+		else {
 			/* その他のイベントでは何もしない */
 		}
 
@@ -175,6 +201,7 @@ int main(void)
 			}
 		}
 	}
+
   /* USER CODE END 3 */
 }
 

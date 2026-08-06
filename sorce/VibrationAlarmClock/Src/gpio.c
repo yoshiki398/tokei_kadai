@@ -65,6 +65,12 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : ALARM_SW_Pin */
+  GPIO_InitStruct.Pin = ALARM_SW_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(ALARM_SW_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pins : LCD_D7_Pin ERROR_LED_Pin */
   GPIO_InitStruct.Pin = LCD_D7_Pin|ERROR_LED_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -72,8 +78,8 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : MODE_SW_Pin UP_SW_Pin DOWN_SW_Pin ALARM_SW_Pin */
-  GPIO_InitStruct.Pin = MODE_SW_Pin|UP_SW_Pin|DOWN_SW_Pin|ALARM_SW_Pin;
+  /*Configure GPIO pins : MODE_SW_Pin UP_SW_Pin DOWN_SW_Pin */
+  GPIO_InitStruct.Pin = MODE_SW_Pin|UP_SW_Pin|DOWN_SW_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
