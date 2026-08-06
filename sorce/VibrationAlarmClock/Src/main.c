@@ -28,6 +28,7 @@
 #include "lcd.h"
 #include "app_input.h"
 #include "app_controller.h"
+#include "app_alarm.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -113,6 +114,10 @@ int main(void)
 	if (APP_INPUT_Init() == false) {
 		Error_Handler();
 	}
+	if (APP_ALARM_Init() == false)
+	{
+	    Error_Handler();
+	}
 	if (APP_CONTROLLER_Init() == false)
 	{
 	    Error_Handler();
@@ -129,6 +134,8 @@ int main(void)
 
 		APP_INPUT_Task();
 		APP_CONTROLLER_Task();
+		APP_ALARM_Task();
+
 	}
 
   /* USER CODE END 3 */
