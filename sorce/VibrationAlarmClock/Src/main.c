@@ -97,7 +97,7 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_GPIO_WritePin(ERROR_LED_GPIO_Port, ERROR_LED_Pin, GPIO_PIN_SET);
+  //HAL_GPIO_WritePin(ERROR_LED_GPIO_Port, ERROR_LED_Pin, GPIO_PIN_SET); #LED3点灯確認
   if (LCD_Init() == false)
   {
       HAL_GPIO_WritePin(
@@ -265,7 +265,14 @@ static bool DisplayCurrentTime(void)
  */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-    APP_INPUT_EXTI_Callback(GPIO_Pin);
+	if(GPIO_Pin == MODE_SW_Pin){
+		HAL_GPIO_WritePin(
+				ERROR_LED_GPIO_Port,
+				ERROR_LED_Pin,
+				GPIO_PIN_SET
+		); //デバッグ用
+	} //デバッグ用
+	APP_INPUT_EXTI_Callback(GPIO_Pin);
 }
 /* USER CODE END 4 */
 
