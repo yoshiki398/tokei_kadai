@@ -1,4 +1,5 @@
 #include "app_alarm.h"
+#include "motor_driver.h"
 
 static RTC_APP_Time configured_alarm_time;
 static bool alarm_enabled;
@@ -202,11 +203,7 @@ static void APP_ALARM_Start(void)
     alarm_running = true;
     alarm_start_tick = HAL_GetTick();
 
-    HAL_GPIO_WritePin(
-        ERROR_LED_GPIO_Port,
-        ERROR_LED_Pin,
-        GPIO_PIN_SET
-    );
+    MOTOR_DRIVER_On();
 }
 
 /**
@@ -216,11 +213,7 @@ static void APP_ALARM_Stop(void)
 {
     alarm_running = false;
 
-    HAL_GPIO_WritePin(
-        ERROR_LED_GPIO_Port,
-        ERROR_LED_Pin,
-        GPIO_PIN_RESET
-    );
+    MOTOR_DRIVER_Off();
 }
 void APP_ALARM_Disable(void)
 {

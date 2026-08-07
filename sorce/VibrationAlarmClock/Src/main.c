@@ -22,13 +22,13 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "lcd.h"
 #include "app_input.h"
 #include "app_controller.h"
 #include "app_alarm.h"
+#include "motor_driver.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -114,6 +114,11 @@ int main(void)
 	if (APP_INPUT_Init() == false) {
 		Error_Handler();
 	}
+	if (MOTOR_DRIVER_Init() == false)
+	{
+	    Error_Handler();
+	}
+
 	if (APP_ALARM_Init() == false)
 	{
 	    Error_Handler();
@@ -122,6 +127,7 @@ int main(void)
 	{
 	    Error_Handler();
 	}
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
