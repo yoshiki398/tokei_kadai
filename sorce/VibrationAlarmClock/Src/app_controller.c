@@ -85,31 +85,44 @@ bool APP_CONTROLLER_Init(void)
  */
 static void APP_CONTROLLER_ProcessClockDisplay(InputEvent_t event)
 {
-    if (event == INPUT_EVENT_MODE_LONG_PRESS)
-    {
-        alarm_time.hour = 0U;
-        alarm_time.minute = 0U;
-        alarm_time.second = 0U;
+	if (event == INPUT_EVENT_SLIDE_ON)
+	{
+	    APP_ALARM_Enable();
+	    display_update_required = true;
+	}
+	else if (event == INPUT_EVENT_SLIDE_OFF)
+	{
+	    APP_ALARM_Disable();
+	    display_update_required = true;
+	}
+	else if (event == INPUT_EVENT_MODE_LONG_PRESS)
+	{
+		if (event == INPUT_EVENT_MODE_LONG_PRESS)
+		{
+			alarm_time.hour = 0U;
+			alarm_time.minute = 0U;
+			alarm_time.second = 0U;
 
-        setting_item = SETTING_ITEM_HOUR;
-        current_state = APP_STATE_ALARM_SETTING;
+			setting_item = SETTING_ITEM_HOUR;
+			current_state = APP_STATE_ALARM_SETTING;
 
-        setting_value_visible = true;
-        blink_update_tick = HAL_GetTick();
+			setting_value_visible = true;
+			blink_update_tick = HAL_GetTick();
 
-        display_update_required = true;
-    }
-    else if (event == INPUT_EVENT_UP_DOWN_LONG_PRESS)
-    {
-        if (RTC_APP_GetTime(&edit_time) == false)
-        {
-            return;
-        }
+			display_update_required = true;
+		}
+		else if (event == INPUT_EVENT_UP_DOWN_LONG_PRESS)
+		{
+			if (RTC_APP_GetTime(&edit_time) == false)
+			{
+				return;
+			}
 
         setting_item = SETTING_ITEM_HOUR;
         current_state = APP_STATE_TIME_SETTING;
         display_update_required = true;
-    }
+		}
+	}
     else
     {
         /* 状態遷移なし */
@@ -146,8 +159,6 @@ static void APP_CONTROLLER_ProcessAlarmSetting(InputEvent_t event)
             {
                 return;
             }
-
-            APP_ALARM_Enable();
 
             alarm_time_is_set = true;
             current_state = APP_STATE_CLOCK_DISPLAY;
@@ -316,7 +327,7 @@ static void APP_CONTROLLER_DecrementValue(void)
 
 static bool APP_CONTROLLER_DisplayClock(void)
 {
-    RTC_APP_Time current_time;
+    RTC_APP_Time current_time={0};
     char upper_line[LCD_LINE_BUFFER_SIZE];
     char lower_line[LCD_LINE_BUFFER_SIZE];
     int32_t result;
@@ -328,13 +339,26 @@ static bool APP_CONTROLLER_DisplayClock(void)
 
     if (alarm_time_is_set == true)
     {
-        result = snprintf(
-            upper_line,
-            sizeof(upper_line),
-            "ALARM:%02u:%02u",
-            (unsigned int)alarm_time.hour,
-            (unsigned int)alarm_time.minute
-        );
+        if (APP_ALARM_IsEnabled() == true)
+        {
+            result = snprintf(
+                upper_line,
+                sizeof(upper_line),
+                "ALARM:ON %02u:%02u",
+                (unsigned int)alarm_time.hour,
+                (unsigned int)alarm_time.minute
+            );
+        }
+        else
+        {
+            result = snprintf(
+                upper_line,
+                sizeof(upper_line),
+                "ALARM:OFF %02u:%02u",
+                (unsigned int)alarm_time.hour,
+                (unsigned int)alarm_time.minute
+            );
+        }
     }
     else
     {

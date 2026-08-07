@@ -5,7 +5,6 @@ static RTC_APP_Time configured_alarm_time;
 static bool alarm_enabled;
 static bool alarm_running;
 static uint32_t alarm_start_tick;
-static bool alarm_running;
 static bool alarm_match_latched;
 
 #define ALARM_DURATION_MS    (20000U)
