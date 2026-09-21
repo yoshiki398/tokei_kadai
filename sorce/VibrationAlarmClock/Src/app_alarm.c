@@ -64,16 +64,23 @@ bool APP_ALARM_SetTime(
         return false;
     }
 
-    /*
-     * アラーム秒は仕様上00固定。
-     */
+    if (alarm_time->second > 59U)
+    {
+        return false;
+    }
+
     configured_alarm_time.hour = alarm_time->hour;
     configured_alarm_time.minute = alarm_time->minute;
-    configured_alarm_time.second = 0U;
+    configured_alarm_time.second = alarm_time->second;
+
+    /*
+     * 新しくアラームを設定したら、
+     * 前回の一致判定状態を解除する。
+     */
+    alarm_match_latched = false;
 
     return true;
 }
-
 /**
  * @brief 設定済みアラーム時刻を取得する
  * @param alarm_time アラーム時刻の格納先

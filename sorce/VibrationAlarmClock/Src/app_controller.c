@@ -79,6 +79,7 @@ bool APP_CONTROLLER_Init(void)
     return true;
 }
 
+
 /**
  * @brief 時計表示状態の入力処理
  * @param event 入力イベント
@@ -93,6 +94,51 @@ static void APP_CONTROLLER_ProcessClockDisplay(InputEvent_t event)
     else if (event == INPUT_EVENT_SLIDE_OFF)
     {
         APP_ALARM_Disable();
+        display_update_required = true;
+    }
+    else if (event == INPUT_EVENT_MODE_UP_DOWN_LONG_PRESS)
+    {
+        /*
+         * 展示モード
+         * 現在時刻の10秒後をアラーム時刻として設定する。
+         * 画面はCLOCK_DISPLAYのまま維持する。
+         */
+        if (RTC_APP_GetTime(&alarm_time) == false)
+        {
+            return;
+        }
+
+        alarm_time.second += 10U;
+
+        if (alarm_time.second >= 60U)
+        {
+            alarm_time.second -= 60U;
+            alarm_time.minute++;
+
+            if (alarm_time.minute >= 60U)
+            {
+                alarm_time.minute = 0U;
+                alarm_time.hour++;
+
+                if (alarm_time.hour >= 24U)
+                {
+                    alarm_time.hour = 0U;
+                }
+            }
+        }
+
+        if (APP_ALARM_SetTime(&alarm_time) == false)
+        {
+            return;
+        }
+
+        /*
+         * 展示時はスライドSWの状態にかかわらず
+         * アラームを有効化する。
+         */
+        APP_ALARM_Enable();
+
+        alarm_time_is_set = true;
         display_update_required = true;
     }
     else if (event == INPUT_EVENT_MODE_LONG_PRESS)
@@ -129,7 +175,6 @@ static void APP_CONTROLLER_ProcessClockDisplay(InputEvent_t event)
         /* 状態遷移なし */
     }
 }
-
 /**
  * @brief アラーム設定状態の入力処理
  * @param event 入力イベント
@@ -460,6 +505,8 @@ static bool APP_CONTROLLER_DisplayAlarmSetting(void)
     return true;
 }
 
+
+
 static bool APP_CONTROLLER_DisplayTimeSetting(void)
 {
     char upper_line[LCD_LINE_BUFFER_SIZE];
@@ -615,6 +662,7 @@ void APP_CONTROLLER_Task(void)
         if (APP_CONTROLLER_UpdateDisplay() == false)
         {
             LCD_WriteLine(0U, "RTC ERROR");
+
             LCD_WriteLine(1U, "");
 
             Error_Handler();

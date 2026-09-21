@@ -12,6 +12,9 @@
 /* 長押し判定時間 */
 #define INPUT_LONG_PRESS_TIME_MS        (1500U)
 
+/* 展示モード：3ボタン同時長押し時間 */
+#define INPUT_DEMO_LONG_PRESS_TIME_MS   (2000U)
+
 /**
  * @brief 1入力分の状態管理
  */
@@ -46,6 +49,10 @@ static uint32_t input_sample_tick;
 static uint32_t up_down_press_start_tick;
 static bool up_down_long_press_pending;
 static bool up_down_long_press_reported;
+
+static uint32_t mode_up_down_press_start_tick;
+static bool mode_up_down_long_press_pending;
+static bool mode_up_down_long_press_reported;
 
 /**
  * @brief イベントをキューへ登録する
@@ -225,6 +232,12 @@ static void APP_INPUT_ProcessModeLongPress(void)
 {
     uint32_t elapsed_time;
 
+    if ((up_button.stable_state == GPIO_PIN_RESET) ||
+        (down_button.stable_state == GPIO_PIN_RESET))
+    {
+        return;
+    }
+
     if (mode_button.stable_state != GPIO_PIN_RESET)
     {
         return;
@@ -251,6 +264,14 @@ static void APP_INPUT_ProcessUpDownLongPress(void)
 {
     bool both_pressed;
     uint32_t elapsed_time;
+
+    /* MODEも押されている場合は3ボタン同時押し判定を優先する */
+    if (mode_button.stable_state == GPIO_PIN_RESET)
+    {
+        up_down_long_press_pending = false;
+        up_down_long_press_reported = false;
+        return;
+    }
 
     both_pressed = false;
 
@@ -288,6 +309,57 @@ static void APP_INPUT_ProcessUpDownLongPress(void)
 
         up_down_long_press_reported = true;
 
+        up_button.long_press_reported = true;
+        down_button.long_press_reported = true;
+    }
+}
+
+/**
+ * @brief MODE＋UP＋DOWN同時長押し判定
+ */
+static void APP_INPUT_ProcessModeUpDownLongPress(void)
+{
+    bool all_pressed;
+    uint32_t elapsed_time;
+
+    all_pressed = false;
+
+    if ((mode_button.stable_state == GPIO_PIN_RESET) &&
+        (up_button.stable_state == GPIO_PIN_RESET) &&
+        (down_button.stable_state == GPIO_PIN_RESET))
+    {
+        all_pressed = true;
+    }
+
+    if (all_pressed == false)
+    {
+        mode_up_down_long_press_pending = false;
+        mode_up_down_long_press_reported = false;
+        return;
+    }
+
+    if (mode_up_down_long_press_pending == false)
+    {
+        mode_up_down_press_start_tick = HAL_GetTick();
+        mode_up_down_long_press_pending = true;
+        mode_up_down_long_press_reported = false;
+        return;
+    }
+
+    if (mode_up_down_long_press_reported == true)
+    {
+        return;
+    }
+
+    elapsed_time = HAL_GetTick() - mode_up_down_press_start_tick;
+
+    if (elapsed_time >= INPUT_DEMO_LONG_PRESS_TIME_MS)
+    {
+        APP_INPUT_PushEvent(INPUT_EVENT_MODE_UP_DOWN_LONG_PRESS);
+
+        mode_up_down_long_press_reported = true;
+
+        mode_button.long_press_reported = true;
         up_button.long_press_reported = true;
         down_button.long_press_reported = true;
     }
@@ -339,6 +411,10 @@ bool APP_INPUT_Init(void)
     up_down_long_press_pending = false;
     up_down_long_press_reported = false;
 
+    mode_up_down_press_start_tick = 0U;
+    mode_up_down_long_press_pending = false;
+    mode_up_down_long_press_reported = false;
+
     return true;
 }
 
@@ -359,6 +435,7 @@ void APP_INPUT_Task(void)
     APP_INPUT_SampleControl(&down_button);
     APP_INPUT_SampleControl(&slide_switch);
 
+    APP_INPUT_ProcessModeUpDownLongPress();
     APP_INPUT_ProcessModeLongPress();
     APP_INPUT_ProcessUpDownLongPress();
 }
